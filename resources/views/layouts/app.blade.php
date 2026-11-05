@@ -383,17 +383,29 @@
                         @php
 
 
+                        // Foto user (sama seperti Matriks)
                         $photoBaseUrl = 'http://10.1.4.100/interbat';
 
-                        $employeePhoto = Auth::user()->employee?->photo_path;
-                        $applicantPhoto = Auth::user()->employee?->applicant?->appPhoto;
+                        $authEmp = Auth::user()->employee;
+                        $employeePhoto = $authEmp?->photo_path;
+                        $applicantPhoto = $authEmp?->applicant?->appPhoto;
 
                         if ($employeePhoto) {
                         $photoUrl = $photoBaseUrl . '/storage/' . $employeePhoto;
                         } elseif ($applicantPhoto) {
                         $photoUrl = $photoBaseUrl . '/' . $applicantPhoto;
                         } else {
-                        $photoUrl = asset('images/default-avatar.png'); // default avatar tetap ambil dari project training
+                        $photoUrl = asset('images/default-avatar.png'); // default avatar dari project ini
+                        }
+
+                        // Background foto (hanya untuk foto karyawan yang transparan)
+                        $photoBgStyle = '';
+                        if ($employeePhoto) {
+                        if (!empty($authEmp->photo_bg_path)) {
+                        $photoBgStyle = "background-image:url('" . $photoBaseUrl . '/storage/' . $authEmp->photo_bg_path . "');background-size:cover;background-position:center;";
+                        } elseif (!empty($authEmp->photo_bg_color) && preg_match('/^#[0-9a-fA-F]{6}$/', $authEmp->photo_bg_color)) {
+                        $photoBgStyle = 'background-color:' . $authEmp->photo_bg_color . ';';
+                        }
                         }
                         @endphp
                         <div class="relative group shrink-0">
@@ -403,7 +415,7 @@
                             <img src="{{  $photoUrl
                                 }}"
                                 alt="Avatar"
-                                style="object-position: top; /* Fokus ke area atas dimana wajah biasanya berada */"
+                                style="object-position: top; {{ $photoBgStyle }}"
                                 class="relative w-10 h-10 md:w-14 md:h-14 rounded-xl md:rounded-2xl object-cover ring-2 md:ring-4 bg-white ring-white dark:ring-slate-800 shadow-md md:shadow-xl">
 
                             <span class="absolute bottom-0 right-0 w-3 h-3 md:w-4 md:h-4 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900 animate-pulse">
@@ -502,7 +514,7 @@
                                                 : env('APP_URL') . '/images/default-avatar.png'
                                             }}"
                                             alt="Avatar"
-                                            style="object-position: top;"
+                                            style="object-position: top; {{ $photoBgStyle }}"
                                             class="w-10 h-10 md:w-12 md:h-12 bg-white rounded-xl object-cover shrink-0" />
                                         <div>
                                             <h4 class="font-semibold text-slate-900 dark:text-white">

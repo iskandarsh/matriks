@@ -2428,25 +2428,46 @@
         };
 
         // ---------- Avatar (foto / inisial) + titik status ----------
+        // Background foto: gambar (url) atau warna, divalidasi supaya aman dipakai di CSS
+        function bgOf(u) {
+            const url = u.avatar_bg_url || '';
+            if (/^(https?:\/\/|\/)[^\s'"()]+$/i.test(url)) return {
+                url: url
+            };
+            const col = u.avatar_bg_color || '';
+            if (/^#[0-9a-f]{6}$/i.test(col)) return {
+                color: col
+            };
+            return null;
+        }
+
         function avatar(u, px, withDot, zoomable) {
             const $a = $('<div class="um-av">').css({
                 width: px,
                 height: px
             });
             const h = hue(u.name);
+            const grad = 'linear-gradient(135deg,hsl(' + h + ' 70% 56%),hsl(' + ((h + 40) % 360) + ' 65% 42%))';
             const $c = $('<div class="um-av-in">').css({
-                background: 'linear-gradient(135deg,hsl(' + h + ' 70% 56%),hsl(' + ((h + 40) % 360) + ' 65% 42%))',
+                background: grad,
                 fontSize: Math.round(px * 0.38)
             });
 
             let hasPhoto = false;
             if (u.avatar && !badAvatars.has(u.avatar)) {
                 hasPhoto = true;
+
+                // foto karyawan transparan -> tampilkan di atas background pilihan user
+                const bg = bgOf(u);
+                if (bg) {
+                    $c.css('background', bg.url ? "url('" + bg.url + "') center / cover no-repeat" : bg.color);
+                }
+
                 $('<img alt="">').attr('src', u.avatar)
                     .on('error', function() {
                         markBadAvatar(u.avatar);
                         $(this).remove();
-                        $c.text(initials(u.name));
+                        $c.css('background', grad).text(initials(u.name));
                         $a.removeClass('um-zoomable').off('click.zoom');
                     })
                     .appendTo($c);
@@ -2463,7 +2484,7 @@
                 $a.addClass('um-zoomable').attr('title', 'Klik untuk memperbesar foto')
                     .on('click.zoom', e => {
                         e.stopPropagation();
-                        openZoom(u.avatar, u.name);
+                        openZoom(u.avatar, u.name, bgOf(u));
                     });
             }
             return $a;
@@ -2494,11 +2515,31 @@
             }
         }
 
-        function openZoom(src, title) {
+        function openZoom(src, title, bg) {
             if (!src) return;
             closeZoom();
             const token = zoomToken;
             $('#um-zoom-name').text(title || '');
+
+            // siapkan gambar background (kalau ada) supaya bisa digambar tiap frame
+            let bgImg = null;
+            if (bg && bg.url) {
+                bgImg = new Image();
+                bgImg.src = bg.url;
+            }
+
+            const drawBg = (ctx, w, h) => {
+                if (bg && bg.color) {
+                    ctx.fillStyle = bg.color;
+                    ctx.fillRect(0, 0, w, h);
+                } else if (bgImg && bgImg.complete && bgImg.naturalWidth) {
+                    // setara background-size: cover
+                    const s = Math.max(w / bgImg.naturalWidth, h / bgImg.naturalHeight);
+                    const dw = bgImg.naturalWidth * s,
+                        dh = bgImg.naturalHeight * s;
+                    ctx.drawImage(bgImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
+                }
+            };
 
             const show = url => {
                 if (token !== zoomToken) return;
@@ -2543,6 +2584,7 @@
                     const loop = () => {
                         if (token !== zoomToken) return;
                         ctx.clearRect(0, 0, w, h);
+                        drawBg(ctx, w, h); // background di belakang foto transparan
                         ctx.drawImage(img, 0, 0, w, h); // GIF / WebP beranimasi ikut bergerak
                         ctx.drawImage(wm, 0, 0);
                         zoomRaf = requestAnimationFrame(loop);

@@ -57,24 +57,34 @@
                     class="flex-shrink-0 rounded-full overflow-hidden border-4 border-white shadow-lg ring-2 ring-indigo-400
                transition-transform duration-500 ease-in-out hover:scale-110 hover:shadow-xl hover:rotate-[10deg]">
                     @php
-
                     $photoBaseUrl = 'http://10.1.4.100/interbat';
 
-                    $employeePhoto = Auth::user()->employee?->photo_path;
-                    $applicantPhoto = Auth::user()->employee?->applicant?->appPhoto;
+                    $dashEmp = Auth::user()->employee;
+                    $employeePhoto = $dashEmp?->photo_path;
+                    $applicantPhoto = $dashEmp?->applicant?->appPhoto;
 
                     if ($employeePhoto) {
                     $photoUrl = $photoBaseUrl . '/storage/' . $employeePhoto;
                     } elseif ($applicantPhoto) {
                     $photoUrl = $photoBaseUrl . '/' . $applicantPhoto;
                     } else {
-                    $photoUrl = asset('images/default-avatar.png'); // default avatar tetap ambil dari project training
+                    $photoUrl = asset('images/default-avatar.png');
+                    }
+
+                    // Background foto (hanya untuk foto karyawan yang transparan)
+                    $photoBgStyle = '';
+                    if ($employeePhoto) {
+                    if (!empty($dashEmp->photo_bg_path)) {
+                    $photoBgStyle = "background-image:url('" . $photoBaseUrl . '/storage/' . $dashEmp->photo_bg_path . "');background-size:cover;background-position:center;";
+                    } elseif (!empty($dashEmp->photo_bg_color) && preg_match('/^#[0-9a-fA-F]{6}$/', $dashEmp->photo_bg_color)) {
+                    $photoBgStyle = 'background-color:' . $dashEmp->photo_bg_color . ';';
+                    }
                     }
                     @endphp
-
                     <img src="{{ $photoUrl 
-                ? $photoUrl
-                : asset('images/default-avatar.png') }}"
+                            ? $photoUrl
+                            : asset('images/default-avatar.png') }}"
+                        style="object-position: top; {{ $photoBgStyle }}"
                         alt="Foto Profil" class="object-cover bg-white w-20 h-28 sm:w-24 sm:h-32 mx-auto" />
                 </div>
 
