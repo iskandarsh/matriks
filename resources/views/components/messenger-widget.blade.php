@@ -4345,7 +4345,32 @@
                 sessionReplaced(xhr.responseJSON.message);
             }
         });
+        // ---------- Dipanggil dari lonceng notifikasi (ucapan selamat) ----------
+        window.umOpenChat = function(userId, text) {
+            const id = Number(userId);
+            const start = () => {
+                if (!st.contacts.has(id)) return alert('Kontak tidak ditemukan di chat.');
+                if (!st.open) openPanel();
+                openChat(id);
+                if (text && !$input.val()) {
+                    $input.val(text);
+                    autoResize();
+                    updateSend();
+                }
+            };
+            st.contacts.has(id) ? start() : loadContacts().done(start);
+            return true;
+        };
 
+        // Dari aplikasi lain: halaman dibuka dengan ?ucapan=ID_USER&teks=...
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('ucapan')) {
+            window.umOpenChat(params.get('ucapan'), params.get('teks') || '');
+            params.delete('ucapan');
+            params.delete('teks');
+            const rest = params.toString();
+            history.replaceState(null, '', window.location.pathname + (rest ? '?' + rest : ''));
+        }
         // ---------- Init ----------
         hydrateIcons();
         applyTheme();
