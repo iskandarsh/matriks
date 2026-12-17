@@ -38,7 +38,7 @@
 
     <link id="dx-theme-light" rel="stylesheet" href="{{ env('APP_URL') }}/assets/css/dx.material.blue.light.css" disabled>
     <link id="dx-theme-dark" rel="stylesheet" href="{{ env('APP_URL') }}/assets/css/dx.material.blue.dark.css" disabled>
-
+    @include('app1::partials.theme-script')
     <!-- CSS -->
     <link rel="stylesheet" href="{{ env('APP_URL') }}/assets/css/summernote-lite.min.css">
     <link rel="stylesheet" href="{{ env('APP_URL') }}/assets/css/aos.css">
@@ -53,10 +53,79 @@
 <style>
     .menu-disabled {
         pointer-events: none;
-        /* tidak bisa diklik */
         cursor: not-allowed !important;
         opacity: 0.5;
-        /* warnanya pudar */
+    }
+
+    .swal2-container {
+        z-index: 20000 !important;
+    }
+
+    /* Custom Thin Scrollbar (sidebar) */
+    .custom-scrollbar {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(156, 163, 175, 0.45) transparent;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(156, 163, 175, 0.45);
+        border-radius: 10px;
+        transition: background 0.3s ease;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: rgba(107, 114, 128, 0.75);
+    }
+
+    .dark .custom-scrollbar {
+        scrollbar-color: rgba(107, 114, 128, 0.5) transparent;
+    }
+
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(107, 114, 128, 0.5);
+    }
+
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: rgba(156, 163, 175, 0.7);
+    }
+
+    /* Global Thin Scrollbar */
+    html {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(107, 114, 128, 0.45) transparent;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    html::-webkit-scrollbar-track,
+    body::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    html::-webkit-scrollbar-thumb,
+    body::-webkit-scrollbar-thumb {
+        background: rgba(107, 114, 128, 0.45);
+        border-radius: 20px;
+    }
+
+    html::-webkit-scrollbar-thumb:hover,
+    body::-webkit-scrollbar-thumb:hover {
+        background: rgba(75, 85, 99, 0.75);
+    }
+
+    .dark {
+        scrollbar-color: rgba(156, 163, 175, 0.45) transparent;
     }
 </style>
 
@@ -79,24 +148,46 @@
         @endphp
 
 
+        <!-- ================= SIDEBAR ================= -->
         <aside
-            x-data="{ collapsed: window.innerWidth < 768 }"
+            x-data="{
+                collapsed: window.innerWidth < 1024,
+                isMobile: window.innerWidth < 1024,
+                init() {
+                    window.addEventListener('resize', () => {
+                        this.isMobile = window.innerWidth < 1024;
+                    });
+                }
+            }"
+            :class="collapsed
+                ? 'w-[56px] sm:w-[64px] md:w-20 lg:w-24 px-1'
+                : 'w-64 sm:w-72 lg:w-80 xl:w-80 px-3 sm:px-4'"
+            class="sticky top-0 self-start h-screen shrink-0 z-50
+                bg-white dark:bg-gray-900/60 backdrop-blur-lg
+                border-r border-white/20 dark:border-gray-800/40
+                shadow-[4px_0_30px_rgba(0,0,0,0.02)]
+                py-4 sm:py-5 lg:py-6
+                transition-all duration-300 ease-in-out
+                overflow-y-auto overflow-x-hidden custom-scrollbar
+                flex flex-col">
 
-            :class="collapsed ? 'w-20 px-2' : 'w-80 px-4'"
-            class="fixed z-40 min-h-screen bg-white dark:bg-gray-900/60 backdrop-blur-lg border-r border-white/20 dark:border-gray-800/40 shadow-[4px_0_30px_rgba(0,0,0,0.02)] py-6 transition-all duration-300 ease-in-out overflow-visible flex flex-col justify-start relative">
             <!-- Header Logo + Collapse Button -->
-            <div class="flex items-center mb-5" :class="collapsed ? 'justify-center px-0' : 'justify-between px-2'">
-                <!-- Logo Text / Image -->
+            <div class="flex items-center mb-4 lg:mb-5 shrink-0"
+                :class="collapsed ? 'justify-center px-0' : 'justify-between px-1 sm:px-2'">
+
                 <a href="{{ route('dashboard') }}" class="transition-all duration-300 transform hover:scale-[1.02]">
-                    <!-- Logo Full (Terbuka) -->
-                    <img x-show="!collapsed" src="{{ env('APP_URL') }}/images/Logo-Interbat.png" alt="Logo" class="h-16 w-auto mix-blend-multiply dark:mix-blend-normal object-contain" x-transition:enter="transition ease-out duration-200">
-                    <!-- Logo Mini (Tertutup) -->
-                    <div x-show="collapsed" class="h-10 w-10 flex items-center justify-center bg-blue-600 rounded-xl text-white font-bold text-lg shadow-md" x-transition:enter="transition ease-out duration-200 delay-100">
-                        IN
+                    <!-- Logo Full -->
+                    <img x-show="!collapsed" src="{{ env('APP_URL') }}/images/Logo-Interbat.png" alt="Logo"
+                        class="h-10 sm:h-12 lg:h-14 xl:h-16 w-auto mix-blend-multiply dark:mix-blend-normal object-contain"
+                        x-transition:enter="transition ease-out duration-200">
+                    <!-- Logo Mini -->
+                    <div x-show="collapsed"
+                        class="h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center bg-white rounded-xl shadow-md overflow-hidden"
+                        x-transition:enter="transition ease-out duration-200 delay-100">
+                        <img src="{{ env('APP_URL') }}/images/favicon.ico" alt="Logo Mini" class="h-full w-full object-cover">
                     </div>
                 </a>
 
-                <!-- Tombol untuk menutup sidebar (Kiri) -->
                 <button x-show="!collapsed" @click="collapsed = true"
                     class="p-2 rounded-xl bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm border border-gray-200/60 dark:border-gray-700/60 text-gray-500 hover:text-gray-800 dark:hover:text-white hover:bg-white dark:hover:bg-gray-700 shadow-sm transition-all duration-250">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -105,26 +196,36 @@
                 </button>
             </div>
 
+            <!-- Tombol buka sidebar (saat collapsed) -->
+            <div x-show="collapsed" x-transition class="flex justify-center mb-3 shrink-0">
+                <button type="button" @click="collapsed = false" aria-label="Buka sidebar"
+                    class="w-8 h-8 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-md text-blue-600 hover:bg-blue-600 hover:text-white flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+
             <!-- Main Container Content (Menu & Search) -->
-            <div class="flex-1 overflow-y-auto overflow-x-hidden pr-1 space-y-6 custom-scrollbar">
+            <div class="flex-1 overflow-y-auto overflow-x-hidden pr-1 space-y-5 sm:space-y-6 custom-scrollbar">
 
                 <!-- App Name -->
-                <div x-show="!collapsed" class="mb-5 px-2 select-none" x-transition:enter="transition ease-out duration-200">
+                <div x-show="!collapsed" class="mb-4 sm:mb-5 px-1 sm:px-2 select-none" x-transition:enter="transition ease-out duration-200">
                     <div class="space-y-1">
-                        <h2 class="text-base font-bold tracking-tight bg-gradient-to-r from-gray-900 to-gray-700 dark:from-white dark:to-gray-300 bg-clip-text text-transparent">
+                        <h2 class="text-sm sm:text-base font-bold tracking-tight bg-gradient-to-r from-gray-900 to-gray-700 dark:from-white dark:to-gray-300 bg-clip-text text-transparent">
                             Matriks Kompetensi Interbat
                         </h2>
-                        <p class="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500"
+                        <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-gray-500"
                             data-id="Sistem Manajemen Pengembangan & Matriks"
                             data-en="Development & Matriks Management System">
                             Development & Matriks Management System
                         </p>
                     </div>
-                    <div class="mt-4 h-px bg-gradient-to-r from-gray-200 via-gray-200/30 to-transparent dark:from-gray-700 dark:via-gray-700/30 dark:to-transparent"></div>
+                    <div class="mt-3 sm:mt-4 h-px bg-gradient-to-r from-gray-200 via-gray-200/30 to-transparent dark:from-gray-700 dark:via-gray-700/30 dark:to-transparent"></div>
                 </div>
 
                 <!-- Search Box -->
-                <div x-show="!collapsed" class="px-2" x-transition:enter="transition ease-out duration-200">
+                <div x-show="!collapsed" class="px-1 sm:px-2" x-transition:enter="transition ease-out duration-200">
                     <div class="relative">
                         <input type="text" id="menuSearch" placeholder="Cari menu..."
                             data-id-placeholder="Cari menu..." data-en-placeholder="Search menu..."
@@ -165,17 +266,41 @@
                 @endphp
 
                 <!-- Menu Navigation -->
-                <nav :class="collapsed ? 'space-y-3 px-1' : 'space-y-1 px-2'" class="transition-all">
+                <nav :class="collapsed
+                        ? 'h-full flex flex-col items-center space-y-1.5 px-0.5'
+                        : 'space-y-1 px-1 sm:px-2'">
+
+                    <!-- Halaman Utama -->
+                    <div class="pt-2">
+                        <x-nav-link href="{{ url('/') }}"
+                            :active="request()->is('/')"
+                            title="Dashboard"
+                            data-id-title="Dashboard" data-en-title="Dashboard"
+                            :class="collapsed ? 'justify-center p-2.5 sm:p-3' : 'px-3 py-2.5'"
+                            class="flex items-center gap-3 rounded-xl text-xs font-semibold tracking-wide transition-all duration-200
+                                {{ request()->is('/')
+                                    ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/20'
+                                    : 'text-gray-800 dark:text-white hover:bg-blue-200 dark:hover:bg-gray-600' }}">
+
+                            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9.75L12 4l9 5.75V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1V9.75z" />
+                            </svg>
+
+                            <span x-show="!collapsed" class="truncate text-xs sm:text-sm"
+                                data-id="Dashboard" data-en="Home">Dashboard</span>
+                        </x-nav-link>
+                    </div>
+
                     @foreach($menus as $menu)
                     @php
                     $isActive = ($menu->id === session('active_menu_id')) || $menu->children->contains(fn($child) => $child->id === session('active_menu_id'));
                     $hasChildren = $menu->children->isNotEmpty();
 
-                    // Label bilingual (fallback ke __($menu->name) jika kolom label_id / label_en belum ada / kosong)
+                    // Label bilingual (fallback ke __($menu->name) jika name_en belum ada / kosong)
                     $menuLabelId = __($menu->name);
                     $menuLabelEn = $menu->name_en ?: $menuLabelId;
 
-                    // Logic Auto-Expand: Jika sidebar tertutup, klik menu akan membuka sidebar sekaligus dropdown
+                    // Jika sidebar tertutup, klik menu akan membuka sidebar sekaligus dropdown
                     $menuClick = $hasChildren ? "if(collapsed) { collapsed = false; open = true; } else { open = !open; }" : menuClickScript($menu->id, $menu->route, $menuDisabled);
 
                     $menuHref = $menu->route ? route($menu->route) : '#';
@@ -205,32 +330,44 @@
                         <x-nav-link href="{{ $menuHref }}"
                             @click.prevent="{{ $menuClick }}"
                             :active="$isActive"
-                            title="{{ __($menu->name) }}"
+                            title="{{ $menuLabelId }}"
                             data-id-title="{{ $menuLabelId }}" data-en-title="{{ $menuLabelEn }}"
-                            :class="collapsed ? 'justify-center p-2' : 'justify-between px-3 py-2.5'"
+                            :class="collapsed
+                                ? 'justify-center w-full h-12'
+                                : 'justify-between px-3 py-2.5'"
                             class="parent-menu flex items-center rounded-xl text-xs font-medium tracking-wide transition-all duration-200 group relative
-                    {{ $isActive 
-                        ? 'bg-blue-600 text-blue-600 dark:bg-blue-500 dark:text-blue-400 font-semibold' 
-                        : 'text-gray-800 dark:text-white hover:bg-blue-200/50 dark:hover:bg-gray-700/60' }} 
+                    {{ $isActive
+                        ? 'bg-blue-600 text-white dark:bg-blue-500 font-semibold'
+                        : 'text-gray-800 dark:text-white hover:bg-blue-200/50 dark:hover:bg-gray-700/60' }}
                     {{ $menuDisabled ? 'opacity-50 pointer-events-none' : '' }}">
 
                             <!-- Style saat Terbuka -->
-                            <div x-show="!collapsed" class="flex items-center gap-3">
-                                <span class="w-1.5 h-1.5 rounded-full transition-colors {{ $isActive ? 'bg-blue-500' : 'bg-gray-400 dark:bg-gray-500 group-hover:bg-gray-600' }}"></span>
-                                <span class="truncate text-sm"
+                            <div x-show="!collapsed" class="flex items-center gap-2 sm:gap-3 min-w-0">
+                                @if($menu->icon)
+                                <i class="fas {{ $menu->icon }} w-4 text-center text-sm shrink-0
+                                    {{ $isActive ? 'text-white' : 'text-gray-500 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-white' }}"></i>
+                                @else
+                                <span class="w-1.5 h-1.5 rounded-full transition-colors {{ $isActive ? 'bg-white' : 'bg-gray-400 dark:bg-gray-500 group-hover:bg-gray-600' }}"></span>
+                                @endif
+                                <span class="menu-text truncate text-xs sm:text-sm"
                                     data-id="{{ $menuLabelId }}"
-                                    data-en="{{ $menuLabelEn }}">{{ __($menu->name) }}</span>
+                                    data-en="{{ $menuLabelEn }}">{{ $menuLabelId }}</span>
                             </div>
 
-                            <!-- Style Modern Saat Tertutup (Menampilkan Inisial Huruf) -->
-                            <div x-show="collapsed" class="flex items-center justify-center w-8 h-8 rounded-lg {{ $isActive ? 'bg-blue-500 text-white shadow-md shadow-blue-500/30' : 'bg-transparent text-gray-500 dark:text-gray-400 group-hover:bg-gray-100 dark:group-hover:bg-gray-700' }} transition-all">
-                                <span class="font-bold text-[13px]"
+                            <!-- Style saat Tertutup (Ikon / Inisial Huruf) -->
+                            <div x-show="collapsed" class="flex items-center justify-center w-9 h-9 rounded-xl transition-all
+                                {{ $isActive ? 'bg-blue-500 text-white shadow-md shadow-blue-500/30' : 'bg-transparent text-gray-500 dark:text-gray-400 group-hover:bg-gray-100 dark:group-hover:bg-gray-700' }}">
+                                @if($menu->icon)
+                                <i class="fas {{ $menu->icon }} text-sm"></i>
+                                @else
+                                <span class="font-bold text-[11px] sm:text-[12px]"
                                     data-id="{{ mb_strtoupper(mb_substr($menuLabelId, 0, 1)) }}"
                                     data-en="{{ mb_strtoupper(mb_substr($menuLabelEn, 0, 1)) }}">{{ $menuInitial }}</span>
+                                @endif
                             </div>
 
-                            <!-- Indikator Badge / Arrow saat Terbuka -->
-                            <div x-show="!collapsed" class="flex items-center gap-2">
+                            <!-- Badge / Arrow saat Terbuka -->
+                            <div x-show="!collapsed" class="flex items-center gap-2 shrink-0">
                                 @if($totalBadge > 0)
                                 <span class="inline-flex items-center justify-center bg-red-600 text-white text-[10px] font-bold px-1.5 min-w-[18px] h-[18px] rounded-full shadow-sm">
                                     {{ $totalBadge }}
@@ -247,15 +384,19 @@
                             </div>
 
                             <!-- Ping Dot Badge saat Tertutup -->
-                            <span x-show="collapsed && @json($totalBadge > 0)" class="absolute -top-1 -right-1 flex h-4 w-4">
+                            <span x-show="collapsed && @json($totalBadge > 0)" class="absolute top-0 right-0 translate-x-1 -translate-y-1 flex h-3.5 w-3.5">
                                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-4 w-4 bg-red-600 text-[9px] text-white font-bold items-center justify-center">{{ $totalBadge }}</span>
+                                <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-red-600 text-[8px] text-white font-bold items-center justify-center">{{ $totalBadge }}</span>
                             </span>
                         </x-nav-link>
 
                         <!-- Children Container -->
                         @if($hasChildren)
-                        <div x-show="open && !collapsed" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" class="pl-4 mt-1 space-y-0.5 border-l-2 border-gray-100 dark:border-gray-800 ml-[15px]">
+                        <div x-show="open && !collapsed"
+                            x-transition:enter="transition ease-out duration-150"
+                            x-transition:enter-start="opacity-0 -translate-y-1"
+                            x-transition:enter-end="opacity-100 translate-y-0"
+                            class="pl-3 sm:pl-4 mt-1 space-y-0.5 border-l-2 border-gray-100 dark:border-gray-800 ml-[13px] sm:ml-[15px]">
                             @foreach($menu->children as $child)
                             @php
                             $childLabelId = __($child->name);
@@ -277,15 +418,21 @@
                             <x-nav-link href="{{ $childHref }}"
                                 @click.prevent="{{ $childClick }}"
                                 :active="$childActive"
-                                class="child-menu flex items-center justify-between px-3 py-2 rounded-lg text-[11.5px] font-medium transition-all duration-150
-                        {{ $childActive 
-                            ? 'text-blue-600 dark:text-blue-400 font-semibold bg-blue-50/40 dark:bg-blue-950/20' 
+                                class="child-menu flex items-center justify-between px-2.5 sm:px-3 py-2 rounded-lg text-[11px] sm:text-[11.5px] font-medium transition-all duration-150
+                        {{ $childActive
+                            ? 'text-blue-600 dark:text-blue-400 font-semibold bg-blue-50/40 dark:bg-blue-950/20'
                             : 'text-gray-800 dark:text-white hover:bg-blue-200 dark:hover:bg-gray-600' }}
                         {{ $menuDisabled ? 'opacity-50 pointer-events-none' : '' }}">
 
-                                <span class="truncate text-sm"
-                                    data-id="{{ $childLabelId }}"
-                                    data-en="{{ $childLabelEn }}">{{ __($child->name) }}</span>
+                                <span class="flex items-center gap-2 min-w-0">
+                                    @if($child->icon)
+                                    <i class="fas {{ $child->icon }} w-3.5 text-center text-[11px] shrink-0
+                                        {{ $childActive ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400' }}"></i>
+                                    @endif
+                                    <span class="menu-text truncate text-[11px] sm:text-xs"
+                                        data-id="{{ $childLabelId }}"
+                                        data-en="{{ $childLabelEn }}">{{ $childLabelId }}</span>
+                                </span>
 
                                 @if($childBadge > 0)
                                 <span class="inline-flex items-center justify-center bg-red-600 text-white text-[9px] font-bold px-1.5 min-w-[16px] h-[16px] rounded-full">
@@ -318,15 +465,6 @@
                 </nav>
             </div>
 
-            <!-- TOMBOL PANAH KANAN (Melayang di luar container scroll) -->
-            <div x-show="collapsed" x-transition.opacity.duration.300ms class="absolute top-1/2 -right-3.5 transform -translate-y-1/2 z-[60]">
-                <button @click="collapsed = false"
-                    class="p-1.5 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-blue-600 hover:text-white hover:bg-blue-600 dark:hover:bg-blue-500 shadow-[0_4px_12px_rgba(0,0,0,0.1)] hover:scale-110 transition-all duration-200 flex items-center justify-center group outline-none focus:ring-2 focus:ring-blue-500/50">
-                    <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                    </svg>
-                </button>
-            </div>
         </aside>
 
         <!-- Ghost bar -->
@@ -335,9 +473,7 @@
         </div>
         <!-- Content Area -->
         <!-- <div class="w-full  shadow-lg rounded-lg overflow-hidden"> -->
-        <div
-            class="flex flex-col min-h-screen flex-1 min-w-0 shadow-lg rounded-lg"
-            :class="collapsed ? 'ml-20' : 'ml-80'">
+        <div class="flex flex-col min-h-screen flex-1 min-w-0 shadow-lg rounded-lg">
             <!-- Header -->
             <header
                 class="sticky top-0 z-40
@@ -531,9 +667,9 @@
                                 </div>
 
                                 <a href="{{ route('profile.edit') }}"
-                                    class="flex items-center gap-3 px-5 py-3 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
-                                    🔐
-                                    <span data-id="Ganti Password" data-en="Change Password">Ganti Password</span>
+                                    class="flex items-center gap-3 px-4 py-3 md:px-5 md:py-3 text-sm md:text-base text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                                    ⚙️
+                                    <span data-id="Pengaturan" data-en="Settings">Pengaturan</span>
                                 </a>
                                 <a href="{{ $appsUrl }}"
                                     class="flex items-center gap-3 px-4 py-3 md:px-5 md:py-3 text-sm md:text-base text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">

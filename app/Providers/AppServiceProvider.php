@@ -31,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        View::addNamespace('app1', '/var/www/html/interbat/resources/views');
         View::composer('*', function ($view) {
 
             $user = Auth::user();
