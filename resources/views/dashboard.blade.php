@@ -638,7 +638,7 @@
         }
 
         /* Kartu info: glow mengikuti kursor */
-        .dx-card::after {
+        .ux-card::after {
             content: "";
             position: absolute;
             inset: 0;
@@ -649,11 +649,11 @@
             transition: opacity .3s ease;
         }
 
-        .dx-card:hover::after {
+        .ux-card:hover::after {
             opacity: 1;
         }
 
-        .dx-card>.absolute.rounded-full {
+        .ux-card>.absolute.rounded-full {
             animation: dxDrift 6s ease-in-out infinite alternate;
         }
 
@@ -663,7 +663,7 @@
             }
         }
 
-        .dx-card .shrink-0.rounded-2xl {
+        .ux-card .shrink-0.rounded-2xl {
             animation: dxFloat 3.6s ease-in-out infinite;
         }
 
@@ -788,7 +788,7 @@
             .dx-hero,
             .dx-hero *,
             .dx-hero::before,
-            .dx-card *,
+            .ux-card *,
             .dx-btn,
             .dx-btn *,
             .dx-in .dx-btn,
@@ -859,7 +859,7 @@
 
             // Kartu Jabatan / Departemen / Login: tilt 3D
             root.querySelectorAll('.group.relative.overflow-hidden').forEach(card => {
-                card.classList.add('dx-card');
+                card.classList.add('ux-card');
                 if (reduce || !finePointer) return;
 
                 card.addEventListener('pointermove', e => {
