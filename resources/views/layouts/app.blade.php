@@ -587,7 +587,7 @@
                             aria-label="Toggle Language">
                             🌐 <span id="current-lang-text">ID</span>
                         </button>
-
+                        @include('app1::shared.notif-bell')
                         {{-- Clock --}}
                         <div class="hidden md:flex flex-col text-right">
                             <span id="liveClock"

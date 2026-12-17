@@ -34,5 +34,9 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
-
+    'notif' => [
+        'url'    => dirname(env('APP_URL')) . '/interbat',
+        'secret' => env('NOTIF_SECRET'),
+        'key'    => env('INTERNAL_API_TOKEN'),
+    ],
 ];
