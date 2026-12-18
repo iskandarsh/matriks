@@ -703,125 +703,38 @@
             </main>
 
             <!-- Footer -->
-            <footer
-                class="
-                 border-slate-200/60 dark:border-slate-700/60
+            <footer class="border-t border-slate-200/60 dark:border-slate-700/60 bg-white dark:bg-slate-900/70 backdrop-blur-xl">
+                <div class="flex flex-col lg:flex-row items-center lg:justify-between gap-3
+                px-4 sm:px-6 py-5 lg:py-0 lg:min-h-[6.5rem]
+                pb-20 lg:pb-0 lg:pr-[10.5rem]
+                text-center lg:text-left">
 
-                bg-white
-                dark:bg-slate-900/70
-
-                backdrop-blur-xl
-                ">
-
-                <div class="px-6 py-5">
-
-                    <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
-
-                        <!-- Left -->
-                        <div class="flex flex-col sm:flex-row items-center gap-2 text-sm">
-
-                            <span class="text-slate-500 dark:text-slate-400">
-                                © {{ date('Y') }}
-                            </span>
-
-                            <span class="font-semibold text-slate-800 dark:text-white">
-                                PT. Interbat
-                            </span>
-
-                            <span class="hidden sm:block text-slate-300">
-                                •
-                            </span>
-
-                            <span class="text-slate-500 dark:text-slate-400"
-                                data-id="Matriks Kompetensi" data-en="Competency Matriks">
-                                Competency Matriks
-                            </span>
-
+                    <!-- Kiri -->
+                    <div class="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 text-sm min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="text-slate-500 dark:text-slate-400">© {{ date('Y') }}</span>
+                            <span class="font-semibold text-slate-800 dark:text-white">PT. Interbat</span>
                         </div>
-
-                        <!-- Center -->
-                        <div
-                            class="
-                flex items-center gap-2
-                px-3 py-1.5
-
-                rounded-full
-
-                bg-emerald-50
-                dark:bg-emerald-500/10
-
-                border
-                border-emerald-200
-                dark:border-emerald-500/20">
-
-                            <span
-                                class="
-                    w-2 h-2
-                    rounded-full
-                    bg-emerald-500
-                    animate-pulse">
-                            </span>
-
-                            <span
-                                class="
-                    text-xs
-                    font-medium
-                    text-emerald-700
-                    dark:text-emerald-400"
-                                data-id="Sistem Aktif" data-en="System Online">
-
-                                System Online
-
-                            </span>
-
-                        </div>
-
-                        <!-- Right -->
-                        <div class="flex items-center gap-3">
-
-                            <div
-                                class="
-                    px-3 py-1.5
-                    rounded-full
-
-                    bg-slate-100
-                    dark:bg-slate-800
-
-                    border
-                    border-slate-200
-                    dark:border-slate-700">
-
-                                <span
-                                    class="
-                        text-xs
-                        font-mono
-                        font-semibold
-                        text-slate-700
-                        dark:text-slate-300">
-
-                                    v{{ config('app.version', '1.3.2') }}
-
-                                </span>
-
-                            </div>
-
-                            <span
-                                class="
-                    text-xs
-                    tracking-[0.2em]
-                    uppercase
-                    text-slate-400">
-
-                                Build IT
-
-                            </span>
-
-                        </div>
-
+                        <span class="hidden sm:inline text-slate-300 dark:text-slate-600">•</span>
+                        <span class="text-slate-500 dark:text-slate-400"
+                            data-id="Matriks Kompetensi"
+                            data-en="Competency Matrix">
+                            Matriks Kompetensi
+                        </span>
                     </div>
 
+                    <!-- Kanan: status + versi dalam satu pill -->
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-full shrink-0
+                    bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span class="text-xs font-medium text-emerald-700 dark:text-emerald-400"
+                            data-id="Sistem Aktif" data-en="System Online">Sistem Aktif</span>
+                        <span class="text-slate-300 dark:text-slate-600">|</span>
+                        <span class="text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">
+                            v{{ config('app.version', '1.3.2') }}
+                        </span>
+                    </div>
                 </div>
-
             </footer>
         </div>
 
