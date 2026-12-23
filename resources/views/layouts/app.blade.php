@@ -859,52 +859,20 @@
             },
         });
     </script> -->
-
+    <script src="{{ env('APP_URL') }}/../assets/js/pusher.min.js"></script>
+    <script src="{{ env('APP_URL') }}/../assets/js/echo.life.js"></script>
     <!-- Chat Widget Component -->
     @auth
     @include('components.chat-widget')
     @endauth
     @auth
-    <script>
-        (function() {
-            const token = @json(session('sso_token'));
-            const PREFIX = '/interbat/messenger';
-            if (!token) return;
-
-            const isMessenger = (url) => String(url || '').includes(PREFIX);
-
-            // fetch
-            const origFetch = window.fetch;
-            window.fetch = function(input, init = {}) {
-                const url = typeof input === 'string' ? input : (input && input.url);
-                if (isMessenger(url)) {
-                    const headers = new Headers(init.headers || (input && input.headers) || {});
-                    headers.set('Authorization', 'Bearer ' + token);
-                    headers.set('Accept', 'application/json');
-                    init = Object.assign({}, init, {
-                        headers
-                    });
-                }
-                return origFetch.call(this, input, init);
-            };
-
-            // XMLHttpRequest (juga dipakai axios / jQuery)
-            const origOpen = XMLHttpRequest.prototype.open;
-            const origSend = XMLHttpRequest.prototype.send;
-            XMLHttpRequest.prototype.open = function(method, url) {
-                this.__isMessenger = isMessenger(url);
-                return origOpen.apply(this, arguments);
-            };
-            XMLHttpRequest.prototype.send = function() {
-                if (this.__isMessenger) {
-                    this.setRequestHeader('Authorization', 'Bearer ' + token);
-                }
-                return origSend.apply(this, arguments);
-            };
-        })();
-    </script>
-
-    <x-messenger-widget base="/interbat/messenger" right="5.5rem" right-sm="6rem" />
+    <x-app1::messenger-widget
+        base="/interbat/messenger"
+        auth-endpoint="/interbat/broadcasting/auth"
+        session-url="/interbat/messenger/session"
+        :stickers="collect(glob('/var/www/html/interbat/public/stickers/*.{webp,png,gif}', GLOB_BRACE) ?: [])
+            ->map(fn ($f) => '/interbat/stickers/' . basename($f))->all()"
+        right="5.5rem" right-sm="6rem" />
     @endauth
     <!-- ClockPicker JS -->
     <script src="{{ env('APP_URL') }}/assets/js/bootstrap-clockpicker.min.js"></script>
