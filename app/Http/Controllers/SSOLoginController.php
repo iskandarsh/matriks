@@ -7,6 +7,7 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class SSOLoginController extends Controller
 {
@@ -64,6 +65,8 @@ class SSOLoginController extends Controller
 
             // Login user ke session Laravel
             auth()->login($user);
+            // Ganti session ID setelah login (mencegah session fixation)
+            $req->session()->regenerate();
 
             // Simpan jti token sebagai device_session_id di session
             $req->session()->put('device_session_id', $tokenJti);
@@ -104,6 +107,15 @@ class SSOLoginController extends Controller
     }
 
 
+    public function showLogin()
+    {
+        if (auth()->check() && session('sso_token')) {
+            return redirect('../interbat-main/apps.php?token=' . urlencode(session('sso_token')));
+        }
+
+        return view('auth.sso-login');
+    }
+
     public function ssoAuth(Request $request)
     {
         $request->validate([
@@ -126,22 +138,27 @@ class SSOLoginController extends Controller
             'Accept: application/json'
         ]);
         curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 15);
 
         $response = curl_exec($ch);
 
         if (curl_errno($ch)) {
-            return back()->withErrors(['email' => 'CURL Error: ' . curl_error($ch)]);
+            Log::error('SSO cURL error: ' . curl_error($ch));
+            return back()->withErrors(['email' => 'Server login tidak bisa dihubungi.']);
         }
 
         curl_close($ch);
 
         $result = json_decode($response, true);
 
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            return back()->withErrors(['email' => 'JSON Error: ' . json_last_error_msg()]);
+        if (!is_array($result)) {
+            Log::error('SSO respons bukan JSON: ' . json_last_error_msg());
+            return back()->withErrors(['email' => 'Terjadi kesalahan pada server login.']);
         }
 
         if (!empty($result['status']) && $result['status'] === true) {
+            $request->session()->regenerate();
             // Simpan token di session
             session(['sso_token' => $result['token']]);
 
@@ -149,6 +166,9 @@ class SSOLoginController extends Controller
             return redirect('../interbat-main/apps.php?token=' . $token);
         }
 
-        return back()->withErrors(['email' => 'Email atau password salah']);
+        // Tampilkan pesan dari SSOController (misalnya batas percobaan)
+        $message = $result['errors']['email'][0] ?? 'Email atau password salah';
+
+        return back()->withErrors(['email' => $message])->withInput($request->only('email'));
     }
 }

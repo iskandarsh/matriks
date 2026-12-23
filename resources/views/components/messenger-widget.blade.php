@@ -1608,17 +1608,19 @@
 
     /* ============ Zoom ============ */
     #um-zoom {
-        position: absolute;
+        position: fixed;
         inset: 0;
-        z-index: 30;
+        z-index: 100001;
+        /* di atas SweetAlert (100000) dan widget */
         display: none;
         align-items: center;
         justify-content: center;
         flex-direction: column;
-        gap: .75rem;
-        background: rgba(15, 23, 42, .94);
-        padding: 1rem;
+        gap: .9rem;
+        background: rgba(8, 11, 22, .96);
+        padding: 1.5rem;
         touch-action: none;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     }
 
     #um-zoom.um-zoom-open {
@@ -1627,12 +1629,33 @@
 
     #um-zoom canvas {
         max-width: 100%;
-        max-height: 70%;
+        max-height: calc(100dvh - 7rem);
         border-radius: 1rem;
+        box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .7);
         pointer-events: none;
         user-select: none;
         -webkit-user-select: none;
         -webkit-touch-callout: none;
+    }
+
+    #um-zoom-close {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        width: 2.7rem;
+        height: 2.7rem;
+        /* sisanya tetap */
+    }
+
+    #um-zoom-name {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #fff;
+        max-width: 90vw;
+        text-align: center;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     #um-zoom-src {
@@ -2552,9 +2575,8 @@
                 img.onload = () => {
                     if (token !== zoomToken) return;
 
-                    const box = $panel[0].getBoundingClientRect();
-                    const maxW = Math.min(box.width - 32, 420);
-                    const maxH = box.height * 0.65;
+                    const maxW = window.innerWidth - 48;
+                    const maxH = window.innerHeight - 120; // sisakan ruang untuk nama + padding
                     const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight, 4);
                     const w = Math.max(1, Math.round(img.naturalWidth * scale));
                     const h = Math.max(1, Math.round(img.naturalHeight * scale));
@@ -4373,6 +4395,7 @@
         }
         // ---------- Init ----------
         hydrateIcons();
+        $zoom.appendTo(document.body);
         applyTheme();
         applySound();
         $contacts.html(contactSkel());

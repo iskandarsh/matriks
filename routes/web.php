@@ -95,7 +95,9 @@ Route::get('/dropdown/{type}', [DropdownController::class, 'select']);
 Route::get('/sso-login-token', [SSOLoginController::class, 'loginWithToken']);
 
 Route::get('/sso-login-web', [SSOLoginController::class, 'showLogin'])->name('sso-login');
-Route::post('/sso-login-web', [SSOLoginController::class, 'ssoAuth'])->name('sso-auth');
+
+Route::post('/sso-login-web', [SSOLoginController::class, 'ssoAuth'])
+    ->name('sso-auth')->middleware('throttle:20,1');
 Route::get('/api/cuti/all-dept', [AksesUserController::class, 'getAllDeptCuti'])
     ->name('cuti.all-dept');
 
