@@ -36,12 +36,30 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        // Ambil user sebelum logout
+        $user = Auth::user();
+
+        if ($user) {
+            // Penanda sesi ini: jti (login SSO) atau session ID (login password)
+            $mySessionIds = array_filter([
+                $request->session()->get('device_session_id'),
+                $request->session()->getId(),
+            ]);
+
+            // Kosongkan hanya kalau sesi aktif memang milik device ini
+            if (in_array($user->current_session_id, $mySessionIds, true)) {
+                $user->current_session_id = null;
+                $user->current_session_device = null;
+                $user->current_session_started_at = null;
+                $user->save();
+            }
+        }
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
-
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect('../interbat/sso-login-web');
     }
 }
