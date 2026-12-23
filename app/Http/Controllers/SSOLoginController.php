@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Log;
 
 class SSOLoginController extends Controller
 {
-    private $key = 'INTERBAT_SSO_SECRET_KEY';
+
 
     public function loginWithToken(Request $req)
     {
@@ -21,7 +21,7 @@ class SSOLoginController extends Controller
 
         try {
             // Decode JWT
-            $data = JWT::decode($req->token, new Key($this->key, 'HS256'));
+            $data = JWT::decode($req->token, new Key(config('services.sso.key'), 'HS256'));
 
             // Ambil audience dari token
             $tokenAud = $data->aud ?? null;

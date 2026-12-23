@@ -34,6 +34,10 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    'sso' => [
+        'key' => env('SSO_JWT_KEY'),
+    ],
+
     'notif' => [
         'url'    => dirname(env('APP_URL')) . '/interbat',
         'secret' => env('NOTIF_SECRET'),
